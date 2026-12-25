@@ -38,7 +38,7 @@ A responsive React + TypeScript personal dashboard. Supabase Auth keeps the same
 2. இடது பக்கத்தில் **SQL Editor** → **New query** அழுத்தவும்.
 3. GitHub-இல் `rajendran020020/Rajendran-app` repository திறக்கவும். `supabase/migrations/20261225000100_rajendran_personal_app.sql` கோப்பைத் திறந்து **Raw** அழுத்தி, முழு SQL-ஐ நகலெடுக்கவும்.
 4. Supabase SQL Editor-இல் ஒட்டிவிட்டு **Run** அழுத்தவும். இந்த migration `profiles`/`records` அட்டவணைகளில் இல்லாத app columns-ஐ மட்டும் சேர்க்கிறது; ஏற்கனவே உள்ள columns-ஐ அழிக்காது. அது இந்த app-க்கான RLS policies-ஐ owner-only ஆக அமைத்து, `rajendran-files` bucket-ஐ private ஆக வைக்கிறது. பழைய `profiles`/`records` policies மாற்றப்படும். தனி bucket-களுக்கான வேறு policies பாதுகாக்கப்படும்.
-5. SQL வெற்றிகரமாக முடிந்ததை உறுதி செய்யவும். ஏற்கனவே உள்ள அட்டவணையில் `user_id` வேறு data type-ஆக இருந்தால், மாற்றத்தை ஓட்டாமல் நிறுத்தி schema-ஐ சரிபார்க்கவும்; இந்த app `uuid`-ஐ எதிர்பார்க்கிறது.
+5. SQL வெற்றிகரமாக முடிந்ததை உறுதி செய்யவும். இந்த migration `rajendran-files` private storage bucket-ஐ உருவாக்கும் அல்லது ஏற்கனவே இருந்தால் private-ஆக அமைக்கும். ஏற்கனவே உள்ள அட்டவணையில் `user_id` வேறு data type-ஆக இருந்தால், மாற்றத்தை ஓட்டாமல் நிறுத்தி schema-ஐ சரிபார்க்கவும்; இந்த app `uuid`-ஐ எதிர்பார்க்கிறது.
 6. Supabase project-இல் **Project Settings → API** திறந்து Project URL மற்றும் **Publishable key**-ஐப் பார்க்கவும் (பழைய dashboard-இல் `anon` / public key என்று இருக்கலாம்). `service_role` key-ஐ எப்போதும் பயன்படுத்த வேண்டாம்.
 7. **Authentication → URL Configuration**-இல் Site URL-ஐ `https://rajendran020020.github.io/rajendran-app/` என அமைக்கவும். Redirect URLs-இல் `https://rajendran020020.github.io/rajendran-app/**` மற்றும் உள்ளூர் சோதனைக்கு `http://localhost:5173/**` சேர்க்கவும்.
 8. **Authentication → Providers → Email**-இல் Email provider இயக்கப்பட்டிருப்பதை உறுதி செய்யவும். Confirmation email இயக்கப்பட்டால், பதிவு செய்த பிறகு வந்த மின்னஞ்சலில் உள்ள இணைப்பை அழுத்த வேண்டும்.
@@ -92,5 +92,5 @@ npm run dev
 - தனிப்பட்ட pages-க்கு `noindex` metadata உள்ளது; இது search indexing-ஐத் தவிர்க்கும், அணுகல் கட்டுப்பாடு அல்ல. பாதுகாப்பை Supabase Auth + PostgreSQL RLS + private bucket policies வழங்குகின்றன.
 - Supabase publishable/anon key frontend bundle-இல் தெரியும்; இது எதிர்பார்க்கப்பட்டதே. RLS இல்லாமல் அதை deploy செய்யாதீர்கள்.
 - GitHub Actions Variables அமைக்கப்படாவிட்டால் website/APK build Supabase-க்கு இணைக்காது.
-- Upload-கள் 50 MB வரை அனுமதிக்கப்படுகின்றன. Storage dashboard-இல் `rajendran-files` bucket இருக்க வேண்டும். Migration அதை உருவாக்காது; இருக்கும் bucket-ஐ private ஆக்குகிறது.
+- Upload-கள் 50 MB வரை அனுமதிக்கப்படுகின்றன. Migration `rajendran-files` bucket-ஐ உருவாக்கி private-ஆக வைக்கும்.
 - SQL-ஐ இயக்குவதற்கு முன் உங்கள் project-இன் table schema-வை உறுதிப்படுத்தவும்; migration-ஐ மீண்டும் இயக்குவது பாதுகாப்பானது.

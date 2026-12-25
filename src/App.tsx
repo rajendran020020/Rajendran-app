@@ -461,7 +461,7 @@ function AuthScreen(props: {
       if (!props.configured) throw new Error('Set VITE_SUPABASE_ANON_KEY in your environment before signing in.');
       if (mode === 'register') {
         const { error: authError } = await supabase.auth.signUp({
-          email, password, options: {
+          email: email.trim(), password, options: {
             data: { full_name: name },
             ...(Capacitor.isNativePlatform() ? {} : { emailRedirectTo: window.location.href }),
           },
@@ -469,13 +469,13 @@ function AuthScreen(props: {
         if (authError) throw authError;
         setMessage('Account created. Check your email and confirm your address before signing in.');
       } else if (mode === 'forgot') {
-        const { error: authError } = await supabase.auth.resetPasswordForEmail(email, {
+        const { error: authError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
           ...(Capacitor.isNativePlatform() ? {} : { redirectTo: window.location.href }),
         });
         if (authError) throw authError;
         setMessage('Password reset link sent. Check your email.');
       } else {
-        const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
+        const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (authError) throw authError;
       }
     } catch (caught) {
@@ -511,13 +511,14 @@ function AuthScreen(props: {
         <h2>{heading}</h2>
         <p className="auth-subtitle">{mode === 'register' ? 'Create an account to start safely syncing your data.' : mode === 'forgot' ? 'We’ll email you a secure link to choose a new password.' : 'Sign in to continue to your personal dashboard.'}</p>
         {!props.configured && <div className="message-box error">Configure the Supabase publishable key to connect your account.</div>}
-        {error && <div className="message-box error">{error}</div>}
+        {error && <div className="message-box error">{authErrorMessage(error, isTa)}</div>}
         {props.error && <div className="message-box error">{props.error}</div>}
         {message && <div className="message-box success">{message}</div>}
         {mode === 'register' && <Field label="Full name" value={name} onChange={setName} required />}
         <Field label="Email address" type="email" value={email} onChange={setEmail} required autoComplete="email" />
         {mode !== 'forgot' && <Field label="Password" type="password" value={password} onChange={setPassword}
-          required minLength={8} autoComplete={mode === 'register' ? 'new-password' : 'current-password'} />}
+          required minLength={mode === 'register' ? 8 : undefined}
+          autoComplete={mode === 'register' ? 'new-password' : 'current-password'} />}
         {mode === 'login' && <div className="auth-aux"><span>Protected with Supabase Auth</span>
           <button type="button" onClick={() => { setMode('forgot'); setMessage(''); setError(''); }}>Forgot password?</button></div>}
         <button className="primary-button auth-submit" type="submit" disabled={busy}>
@@ -534,6 +535,22 @@ function AuthScreen(props: {
       <div className="auth-legal">Your account is protected by row-level security. Only you can access your data.</div>
     </div>
   </div>;
+}
+
+function authErrorMessage(error: unknown, isTa: boolean): string {
+  const message = error instanceof Error ? error.message : 'Authentication failed.';
+  const normalized = message.toLowerCase();
+  if (normalized.includes('invalid login credentials')) {
+    return isTa
+      ? 'மின்னஞ்சல் அல்லது கடவுச்சொல் பொருந்தவில்லை. கணக்கு இல்லையெனில் “Create account” மூலம் பதிவு செய்யுங்கள்; கடவுச்சொல் மறந்தால் “Forgot password?” என்பதைத் தேர்வு செய்யுங்கள்.'
+      : 'The email or password does not match an account. If you have not registered, choose “Create account”; if you forgot your password, use “Forgot password?”.';
+  }
+  if (normalized.includes('email not confirmed')) {
+    return isTa
+      ? 'உங்கள் மின்னஞ்சலை உறுதிப்படுத்தவில்லை. முதலில் வந்த உறுதிப்படுத்தல் இணைப்பைத் திறந்து, மீண்டும் உள்நுழையவும்.'
+      : 'Your email is not confirmed yet. Open the confirmation link in your email, then sign in again.';
+  }
+  return message;
 }
 
 function ResetPassword({ onBack, onDone }: { onBack: () => void; onDone: () => void }) {
