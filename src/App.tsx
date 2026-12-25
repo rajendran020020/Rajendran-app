@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { Capacitor } from '@capacitor/core';
 import { sectionConfigs, sectionItems } from './lib/data';
 import {
   deleteStoredFile, getProfile, getRecords, getSignedFileUrl, removeRecord,
@@ -460,13 +461,16 @@ function AuthScreen(props: {
       if (!props.configured) throw new Error('Set VITE_SUPABASE_ANON_KEY in your environment before signing in.');
       if (mode === 'register') {
         const { error: authError } = await supabase.auth.signUp({
-          email, password, options: { data: { full_name: name }, emailRedirectTo: window.location.href },
+          email, password, options: {
+            data: { full_name: name },
+            ...(Capacitor.isNativePlatform() ? {} : { emailRedirectTo: window.location.href }),
+          },
         });
         if (authError) throw authError;
         setMessage('Account created. Check your email and confirm your address before signing in.');
       } else if (mode === 'forgot') {
         const { error: authError } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: window.location.href,
+          ...(Capacitor.isNativePlatform() ? {} : { redirectTo: window.location.href }),
         });
         if (authError) throw authError;
         setMessage('Password reset link sent. Check your email.');
