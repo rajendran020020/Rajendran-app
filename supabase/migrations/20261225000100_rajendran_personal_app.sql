@@ -41,8 +41,6 @@ $$;
 
 create unique index if not exists profiles_user_id_unique
   on public.profiles(user_id);
-create unique index if not exists records_id_unique
-  on public.records(id);
 
 alter table public.records
   add column if not exists id uuid not null default gen_random_uuid(),
@@ -55,6 +53,8 @@ alter table public.records
   add column if not exists created_at timestamptz not null default now(),
   add column if not exists updated_at timestamptz not null default now();
 
+create unique index if not exists records_id_unique
+  on public.records(id);
 create index if not exists records_user_section_updated_idx
   on public.records(user_id, section, updated_at desc);
 create index if not exists records_user_favorite_idx
@@ -110,9 +110,10 @@ create trigger rajendran_profiles_updated_at
   before update on public.profiles
   for each row execute function public.rajendran_set_updated_at();
 
-update storage.buckets
-set public = false, file_size_limit = 52428800
-where id = 'rajendran-files';
+insert into storage.buckets (id, name, public, file_size_limit)
+values ('rajendran-files', 'rajendran-files', false, 52428800)
+on conflict (id) do update
+set public = false, file_size_limit = 52428800;
 
 drop policy if exists "rajendran_files_select_owner" on storage.objects;
 drop policy if exists "rajendran_files_insert_owner" on storage.objects;
