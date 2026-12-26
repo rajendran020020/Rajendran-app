@@ -28,6 +28,8 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_DEFAULT_EMAIL: ${{ vars.VITE_DEFAULT_EMAIL }}
+          VITE_DEFAULT_PASSWORD: ${{ vars.VITE_DEFAULT_PASSWORD }}
       - run: npx cap sync android
       - name: Build debug APK
         working-directory: android

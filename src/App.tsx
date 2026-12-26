@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   ArrowDownToLine, ArrowLeft, BookHeart, BriefcaseBusiness, Check, ChevronDown,
   CircleUserRound, Clapperboard, ContactRound, FileText, Heart, Images,
@@ -443,14 +443,33 @@ function AuthScreen(props: {
   onLanguage: (language: Language) => void;
   language: Language;
 }) {
+  const defaultEmail = String(import.meta.env.VITE_DEFAULT_EMAIL || '').trim();
+  const defaultPassword = String(import.meta.env.VITE_DEFAULT_PASSWORD || '');
   const [mode, setMode] = useState<'login' | 'register' | 'forgot'>('login');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState(defaultEmail);
+  const [password, setPassword] = useState(defaultPassword);
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const autoLoginStarted = useRef(false);
   const isTa = props.language === 'ta';
+  useEffect(() => {
+    if (autoLoginStarted.current || !props.configured || !defaultEmail || !defaultPassword) return;
+    const attemptKey = `rajendran-auto-login:${defaultEmail}`;
+    if (sessionStorage.getItem(attemptKey) === 'attempted') return;
+    autoLoginStarted.current = true;
+    sessionStorage.setItem(attemptKey, 'attempted');
+    setBusy(true);
+    void supabase.auth.signInWithPassword({ email: defaultEmail, password: defaultPassword })
+      .then(({ error: authError }) => {
+        if (authError) setError(authError.message);
+      })
+      .catch((caught) => {
+        setError(caught instanceof Error ? caught.message : 'Authentication failed.');
+      })
+      .finally(() => setBusy(false));
+  }, [props.configured, defaultEmail, defaultPassword]);
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setError('');

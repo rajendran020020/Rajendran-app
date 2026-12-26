@@ -22,6 +22,8 @@ The existing `profiles` and `records` schemas were not provided, so this additiv
 ## 3. Use and test
 Open the website, register, confirm the email, then log in. Add a note, edit it, favourite it, search, and upload a photo in My Photos. In My Profile choose the uploaded photo and save. Log in with the same account on a second device and check the data. Use a second account to verify isolation. Test logout, password reset, and file download. Preview supports images, video and PDF; other formats open/download via the device. File upload progress is shown in stages (not byte-accurate). Files can be tagged, renamed, searched and deleted. Story and project/goal attachments select an already uploaded file. Deleting a file does not delete entries referencing it. Profile photo is selected from uploaded photos. Settings change language and theme on that device.
 
+Temporary sign-in defaults can be supplied through the `VITE_DEFAULT_EMAIL` and `VITE_DEFAULT_PASSWORD` repository variables. The build automatically attempts that login once per tab session and also pre-fills the fields. Remove both values before a permanent release; password defaults are embedded in the browser build, not suitable as secure credentials.
+
 ## Android email links
 Email verification and password reset links open the website URL configured above, not a native deep link. Reset the password in the browser, then log in on Android. This avoids requiring Android app-link verification. If email confirmation is enabled, registration does not immediately create a session. Use the email link first.
 

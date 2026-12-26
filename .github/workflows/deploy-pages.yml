@@ -29,6 +29,8 @@ jobs:
           GITHUB_PAGES: 'true'
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_DEFAULT_EMAIL: ${{ vars.VITE_DEFAULT_EMAIL }}
+          VITE_DEFAULT_PASSWORD: ${{ vars.VITE_DEFAULT_PASSWORD }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
